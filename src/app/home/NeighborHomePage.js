@@ -42,9 +42,15 @@ function safeSession(fn) {
   }
 }
 
-// Reads the token from /home/<token>; falls back to the copy kept in sessionStorage
-// (used when the token was moved out of the address bar for the Meta pixel).
+// Reads the token from /home?t=<token> (what postcards print — works on the static
+// host with no rewrite rule) or /home/<token>; falls back to the copy kept in
+// sessionStorage (used when the token was moved out of the address bar for the Meta pixel).
 function resolveToken() {
+  const fromQuery = new URLSearchParams(window.location.search).get('t') || '';
+  if (fromQuery) {
+    safeSession((s) => s.setItem(TOKEN_STORAGE_KEY, fromQuery));
+    return { token: fromQuery, inPath: true };
+  }
   const parts = window.location.pathname.split('/').filter(Boolean);
   const fromPath = parts[0] === 'home' && parts[1] ? decodeURIComponent(parts[1]) : '';
   if (fromPath && fromPath !== PLACEHOLDER_TOKEN) {
@@ -108,7 +114,10 @@ export default function NeighborHomePage() {
     // Meta's pixel reports the page URL; keep the private token out of it.
     if (META_PIXEL_ID && inPath) {
       try {
-        window.history.replaceState(null, '', `/home/${PLACEHOLDER_TOKEN}${window.location.search}`);
+        const params = new URLSearchParams(window.location.search);
+        params.delete('t');
+        const qs = params.toString();
+        window.history.replaceState(null, '', `/home/${PLACEHOLDER_TOKEN}${qs ? `?${qs}` : ''}`);
       } catch (e) {
         /* ignore */
       }

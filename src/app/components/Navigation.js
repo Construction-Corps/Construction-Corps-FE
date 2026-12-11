@@ -18,7 +18,7 @@ const Navigation = () => {
   const pathname = usePathname();
 
   // Public homeowner landing pages (neighbor-mail QR codes) show no internal nav.
-  if (pathname && pathname.startsWith('/home/')) return null;
+  if (pathname && (pathname === '/home' || pathname.startsWith('/home/'))) return null;
   
   return (
     <>

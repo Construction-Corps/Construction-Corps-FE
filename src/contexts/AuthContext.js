@@ -14,7 +14,7 @@ const handleUnauthorized = (router) => {
   localStorage.removeItem('user');
   // Public homeowner pages (/home/<token>) must never bounce a visitor to login,
   // even if a stale staff token was sitting in this browser.
-  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/home/')) {
+  if (typeof window !== 'undefined' && (window.location.pathname === '/home' || window.location.pathname.startsWith('/home/'))) {
     return { user: null, token: null, visibleMenuItems: [] };
   }
   toast.error("Session expired or invalid. Please log in again.");
