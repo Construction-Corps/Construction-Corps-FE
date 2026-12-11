@@ -20,7 +20,7 @@ import {
   WarningFilled,
 } from '@ant-design/icons';
 import { createApi } from './neighborMailApi';
-import { PLACEHOLDER_TOKEN, POLL_INTERVAL_MS, POLL_TIMEOUT_MS, PROMPT_MAX_CHARS, META_PIXEL_ID } from './neighborMailConfig';
+import { DEMO_TOKEN, PLACEHOLDER_TOKEN, POLL_INTERVAL_MS, POLL_TIMEOUT_MS, PROMPT_MAX_CHARS, META_PIXEL_ID } from './neighborMailConfig';
 import { initTracking, trackAddonView, trackLead, trackStyleView } from './neighborMailTracking';
 import styles from './neighborMail.module.css';
 
@@ -155,11 +155,9 @@ export default function NeighborHomePage() {
 
   useEffect(() => {
     const mock = new URLSearchParams(window.location.search).get('mock') === '1';
-    const { token, inPath } = resolveToken();
-    if (!mock && !token) {
-      setPhase('expired');
-      return;
-    }
+    const resolved = resolveToken();
+    const inPath = resolved.inPath;
+    const token = resolved.token || DEMO_TOKEN;
     // Meta's pixel reports the page URL; keep the private token out of it.
     if (META_PIXEL_ID && inPath) {
       try {
