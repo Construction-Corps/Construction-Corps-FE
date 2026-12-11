@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, Drawer, Menu, Divider, Spin } from 'antd';
 import { MenuOutlined, LoginOutlined, LogoutOutlined, UserOutlined, AppstoreOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 
 // Shown in the nav drawer even when logged out (e.g. Slack deep links to /receipt-review).
@@ -14,6 +15,10 @@ const PUBLIC_MENU_ITEMS = [
 const Navigation = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const { isAuthenticated, user, logout, visibleMenuItems, menuLoading } = useAuth();
+  const pathname = usePathname();
+
+  // Public homeowner landing pages (neighbor-mail QR codes) show no internal nav.
+  if (pathname && pathname.startsWith('/home/')) return null;
   
   return (
     <>

@@ -12,6 +12,11 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://ccbe.onrender.
 const handleUnauthorized = (router) => {
   localStorage.removeItem('authToken');
   localStorage.removeItem('user');
+  // Public homeowner pages (/home/<token>) must never bounce a visitor to login,
+  // even if a stale staff token was sitting in this browser.
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/home/')) {
+    return { user: null, token: null, visibleMenuItems: [] };
+  }
   toast.error("Session expired or invalid. Please log in again.");
   if (typeof window !== 'undefined') { // Ensure router push happens client-side
     router.push('/login');

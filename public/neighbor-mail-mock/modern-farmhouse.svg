@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750">
+<rect width="1000" height="750" fill="#d6e8f5"/>
+<circle cx="860" cy="110" r="55" fill="#fff6c9"/>
+<rect y="520" width="1000" height="230" fill="#6fa053"/>
+<polygon points="560,520 720,520 900,750 600,750" fill="#cfcac0"/>
+<rect x="240" y="300" width="470" height="220" fill="#f7f7f4"/>
+<line x1="250" y1="300" x2="250" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="275" y1="300" x2="275" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="300" y1="300" x2="300" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="325" y1="300" x2="325" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="350" y1="300" x2="350" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="375" y1="300" x2="375" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="400" y1="300" x2="400" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="425" y1="300" x2="425" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="450" y1="300" x2="450" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="475" y1="300" x2="475" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="500" y1="300" x2="500" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="525" y1="300" x2="525" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="550" y1="300" x2="550" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="575" y1="300" x2="575" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="600" y1="300" x2="600" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="625" y1="300" x2="625" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="650" y1="300" x2="650" y2="520" stroke="#e3e3de" stroke-width="3"/><line x1="675" y1="300" x2="675" y2="520" stroke="#e3e3de" stroke-width="3"/>
+<polygon points="210,310 475,150 740,310" fill="#22252b"/>
+<rect x="710" y="360" width="200" height="160" fill="#f7f7f4"/>
+<polygon points="695,370 810,290 925,370" fill="#22252b"/>
+<rect x="730" y="400" width="160" height="120" fill="#22252b" opacity="0.9"/>
+<line x1="730" y1="415" x2="890" y2="415" stroke="#00000022" stroke-width="3"/><line x1="730" y1="443" x2="890" y2="443" stroke="#00000022" stroke-width="3"/><line x1="730" y1="471" x2="890" y2="471" stroke="#00000022" stroke-width="3"/><line x1="730" y1="499" x2="890" y2="499" stroke="#00000022" stroke-width="3"/>
+<rect x="455" y="420" width="90" height="100" fill="#b5733a"/>
+<circle cx="530" cy="472" r="5" fill="#f3d27a"/>
+<rect x="300" y="350" width="80" height="90" fill="#9cc3dd" stroke="#22252b" stroke-width="8"/><rect x="610" y="350" width="80" height="90" fill="#9cc3dd" stroke="#22252b" stroke-width="8"/>
+<rect x="340" y="200" width="0" height="0"/>
+<rect x="200" y="520" width="40" height="30" rx="15" fill="#4f7d3a"/><rect x="700" y="510" width="30" height="20" rx="10" fill="#4f7d3a"/>
+<rect x="0" y="700" width="1000" height="50" fill="#00000055"/>
+<text x="500" y="734" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">MODERN FARMHOUSE (mock)</text>
+</svg>
