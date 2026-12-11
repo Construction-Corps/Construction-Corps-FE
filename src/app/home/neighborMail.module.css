@@ -2,19 +2,21 @@
   --nm-blue: #2440d6;
   --nm-blue-dark: #1a31a8;
   --nm-ink: #141828;
-  --nm-gray: #5d6375;
-  --nm-line: #e4e6ee;
+  --nm-gray: #464c5e;
+  --nm-line: #c9cdd9;
   --nm-soft: #f4f5f9;
   min-height: 100vh;
   background: #ffffff;
   color: var(--nm-ink);
+  font-size: 18px;
+  line-height: 1.5;
   /* room for the sticky CTA */
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
 
 .muted {
   color: var(--nm-gray);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* ---------- header ---------- */
@@ -52,7 +54,7 @@
 
 .companyName {
   font-weight: 800;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -60,7 +62,7 @@
 }
 
 .tagline {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nm-gray);
   white-space: nowrap;
   overflow: hidden;
@@ -71,18 +73,18 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 16px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
   border-radius: 999px;
-  background: var(--nm-ink);
+  background: #1a7f37;
   color: #ffffff !important;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 800;
+  font-size: 17px;
 }
 
 .callBtn:active {
-  background: #000;
+  background: #12602a;
 }
 
 /* ---------- layout ---------- */
@@ -94,10 +96,11 @@
 
 .hero {
   padding-top: 18px;
+  scroll-margin-top: 70px;
 }
 
 .heroTitle {
-  font-size: 28px;
+  font-size: 30px;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -106,7 +109,7 @@
 
 .heroSub {
   color: var(--nm-gray);
-  font-size: 15px;
+  font-size: 18px;
   margin: 0 0 14px;
 }
 
@@ -145,11 +148,11 @@
 .stageTag {
   position: absolute;
   top: 10px;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(20, 24, 40, 0.72);
+  background: rgba(20, 24, 40, 0.82);
   color: #fff;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
   pointer-events: none;
@@ -161,6 +164,26 @@
 
 .tagRight {
   right: 10px;
+}
+
+.stageAddons {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.addonTag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(20, 24, 40, 0.82);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .compareHandle {
@@ -218,13 +241,13 @@
 }
 
 .overlayTitle {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
 .overlaySub {
-  font-size: 13px;
-  opacity: 0.85;
+  font-size: 16px;
+  opacity: 0.9;
 }
 
 .overlayProgress {
@@ -235,11 +258,13 @@
 
 .viewToggle {
   margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 /* ---------- sections ---------- */
 .section {
-  margin-top: 26px;
+  margin-top: 30px;
 }
 
 .sectionHead {
@@ -250,42 +275,39 @@
 }
 
 .sectionTitle {
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 800;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+}
+
+.sectionHint {
+  margin: -6px 0 12px;
+  color: var(--nm-gray);
+  font-size: 17px;
 }
 
 .chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 16px 6px;
-  margin: 0 -16px;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 16px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.chips::-webkit-scrollbar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .chip {
-  flex: none;
-  scroll-snap-align: start;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1.5px solid var(--nm-line);
+  justify-content: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--nm-line);
   background: #ffffff;
   color: var(--nm-ink);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
@@ -309,17 +331,86 @@
   color: #ffffff;
 }
 
+/* ---------- add-ons ---------- */
+.addonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.addonBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--nm-blue);
+  background: #eef1ff;
+  color: var(--nm-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.addonBtn:active:not(:disabled) {
+  background: #dfe5ff;
+}
+
+.addonBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.addonApplied,
+.addonApplied:disabled {
+  opacity: 1;
+  border-color: #1a7f37;
+  background: #eaf7ee;
+  color: #135c2c;
+}
+
+.addonIcon {
+  flex: none;
+  font-size: 24px;
+  color: var(--nm-blue);
+  display: inline-flex;
+}
+
+.addonApplied .addonIcon {
+  color: #1a7f37;
+}
+
+.addonText {
+  min-width: 0;
+}
+
 .alert {
   margin-top: 12px;
 }
 
-.promptBox {
+.somethingElse {
   margin-top: 14px;
+}
+
+.linkBtn {
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--nm-gray);
+  font-family: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .promptLabel {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   margin-bottom: 6px;
 }
@@ -332,18 +423,20 @@
 .promptRow :global(.ant-input) {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 50px;
+  font-size: 17px;
 }
 
 .promptRow :global(.ant-btn) {
-  height: 44px;
+  height: 50px;
+  font-size: 17px;
 }
 
 /* ---------- gallery ---------- */
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
 }
 
 .thumb {
@@ -383,12 +476,27 @@
 }
 
 .thumbLabel {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.thumbTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.thumbTag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef1ff;
+  color: var(--nm-blue-dark);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* ---------- footer ---------- */
@@ -396,7 +504,7 @@
   margin-top: 36px;
   padding: 20px 0 8px;
   border-top: 1px solid var(--nm-line);
-  font-size: 13px;
+  font-size: 15px;
   color: var(--nm-gray);
   line-height: 1.6;
 }
@@ -413,7 +521,7 @@
 
 .disclaimer {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* ---------- sticky CTA ---------- */
@@ -429,15 +537,44 @@
   box-shadow: 0 -4px 18px rgba(20, 24, 40, 0.08);
 }
 
-.ctaBtn {
-  height: 54px !important;
-  font-size: 17px !important;
-  font-weight: 700 !important;
+.ctaRow {
+  display: flex;
+  gap: 10px;
   max-width: 688px;
   margin: 0 auto;
+}
+
+.ctaBtn {
+  flex: 1;
+  min-width: 0;
+  height: 60px !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  border-radius: 14px !important;
   display: flex !important;
   align-items: center;
   justify-content: center;
+}
+
+.ctaCall {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 72px;
+  height: 60px;
+  border-radius: 14px;
+  background: #1a7f37;
+  color: #ffffff !important;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ctaCall span {
+  font-size: 15px;
+  line-height: 1;
 }
 
 .doneBanner {
@@ -448,7 +585,7 @@
   background: #eaf7ee;
   color: #135c2c;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 17px;
   display: flex;
   gap: 8px;
   align-items: flex-start;

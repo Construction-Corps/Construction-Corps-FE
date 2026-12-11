@@ -6,16 +6,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Alert, Button, ConfigProvider, Form, Input, Modal, Progress, Result, Segmented, Spin, theme } from 'antd';
 import {
+  BgColorsOutlined,
+  BulbOutlined,
+  CarOutlined,
   CheckCircleFilled,
+  EnvironmentOutlined,
+  HomeOutlined,
   LoadingOutlined,
   PhoneFilled,
+  PlusCircleOutlined,
   ReloadOutlined,
   SendOutlined,
   WarningFilled,
 } from '@ant-design/icons';
 import { createApi } from './neighborMailApi';
 import { PLACEHOLDER_TOKEN, POLL_INTERVAL_MS, POLL_TIMEOUT_MS, PROMPT_MAX_CHARS, META_PIXEL_ID } from './neighborMailConfig';
-import { initTracking, trackLead, trackStyleView } from './neighborMailTracking';
+import { initTracking, trackAddonView, trackLead, trackStyleView } from './neighborMailTracking';
 import styles from './neighborMail.module.css';
 
 const BRAND = { blue: '#2440D6', ink: '#141828' };
@@ -28,7 +34,9 @@ const antdTheme = {
     colorPrimary: BRAND.blue,
     colorText: BRAND.ink,
     borderRadius: 10,
-    fontSize: 16,
+    fontSize: 17,
+    controlHeightLG: 52,
+    fontSizeLG: 18,
   },
 };
 
@@ -69,6 +77,45 @@ function telHref(phone) {
 
 const isLimitError = (err) => err?.response?.status === 429;
 
+// Simple icons for add-on buttons, picked by keywords in the add-on key.
+const ADDON_ICONS = [
+  [/drive|paver|walk|path/, CarOutlined],
+  [/roof|porch|door|window|garage|siding/, HomeOutlined],
+  [/landscap|garden|lawn|tree|plant|yard/, EnvironmentOutlined],
+  [/light/, BulbOutlined],
+  [/paint|color|colour/, BgColorsOutlined],
+];
+
+function AddonIcon({ addonKey }) {
+  const match = ADDON_ICONS.find(([re]) => re.test(String(addonKey || '')));
+  const Icon = match ? match[1] : PlusCircleOutlined;
+  return <Icon aria-hidden="true" />;
+}
+
+// Add-ons a design carries: its own plus every one up its base_design_id chain (oldest first).
+function addonChain(design, byId) {
+  const keys = [];
+  const seen = new Set();
+  let cur = design;
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    if (cur.addon_key) keys.unshift(cur.addon_key);
+    cur = cur.base_design_id ? byId.get(cur.base_design_id) : null;
+  }
+  return keys;
+}
+
+// The style render at the bottom of a design's add-on chain.
+function rootDesign(design, byId) {
+  const seen = new Set();
+  let cur = design;
+  while (cur?.base_design_id && byId.has(cur.base_design_id) && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    cur = byId.get(cur.base_design_id);
+  }
+  return cur;
+}
+
 export default function NeighborHomePage() {
   const [api, setApi] = useState(null);
   const [phase, setPhase] = useState('loading'); // loading | ready | expired | error
@@ -81,10 +128,12 @@ export default function NeighborHomePage() {
   const [pollTimedOut, setPollTimedOut] = useState(false);
   const [startingStyle, setStartingStyle] = useState(null);
   const [prompt, setPrompt] = useState('');
+  const [promptOpen, setPromptOpen] = useState(false);
   const [leadOpen, setLeadOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   const pollStartRef = useRef(null);
+  const heroRef = useRef(null);
   const pollInFlightRef = useRef(false);
   const renderStartRef = useRef({}); // design id -> ms timestamp first seen pending
   const requestRef = useRef({}); // design id -> original render body, for retries
@@ -130,6 +179,12 @@ export default function NeighborHomePage() {
   }, [load]);
 
   const designs = useMemo(() => data?.designs || [], [data]);
+  const byId = useMemo(() => new Map(designs.map((d) => [d.id, d])), [designs]);
+  const addons = useMemo(() => data?.addons || [], [data]);
+  const addonLabel = useCallback(
+    (key) => addons.find((a) => a.key === key)?.label || String(key || '').replace(/[-_]/g, ' '),
+    [addons]
+  );
   const anyPending = designs.some((d) => d.status === 'pending');
   const selected = designs.find((d) => d.id === selectedId) || null;
   const company = data?.company || {};
@@ -188,6 +243,16 @@ export default function NeighborHomePage() {
     refresh();
   };
 
+  // Bring the picture back into view so a tap further down shows its result.
+  const showHero = () => {
+    try {
+      const el = heroRef.current;
+      if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      /* ignore */
+    }
+  };
+
   // ---- rendering ----
   const startRender = async (body, styleKeyForTracking) => {
     if (!api) return;
@@ -212,6 +277,7 @@ export default function NeighborHomePage() {
         if ((data?.renders_remaining ?? 1) - 1 <= 0) setLimitReached(true);
         setSelectedId(design.id);
         setView('after');
+        showHero();
         pollStartRef.current = Date.now();
         setPollTimedOut(false);
       }
@@ -234,15 +300,33 @@ export default function NeighborHomePage() {
     api.event({ type: 'style_click', style_key: style.key });
     trackStyleView(style.key);
     // Prefer a ready render of this style, then one in progress.
+    const own = designs.filter((d) => d.style_key === style.key && !d.addon_key);
     const existing =
-      designs.filter((d) => d.style_key === style.key && d.status === 'ready').slice(-1)[0] ||
-      designs.filter((d) => d.style_key === style.key && d.status === 'pending').slice(-1)[0];
+      own.filter((d) => d.status === 'ready').slice(-1)[0] || own.filter((d) => d.status === 'pending').slice(-1)[0];
     if (existing) {
       setSelectedId(existing.id);
       setView('after');
+      showHero();
       return;
     }
     startRender({ style_key: style.key }, style.key);
+  };
+
+  const onAddonTap = (addon) => {
+    if (!api || startingStyle || selected?.status !== 'ready') return;
+    api.event({ type: 'addon_click', addon_key: addon.key });
+    trackAddonView(addon.key);
+    // Already applied to this exact design? Show that one instead of rendering again.
+    const own = designs.filter((d) => d.base_design_id === selected.id && d.addon_key === addon.key);
+    const existing =
+      own.filter((d) => d.status === 'ready').slice(-1)[0] || own.filter((d) => d.status === 'pending').slice(-1)[0];
+    if (existing) {
+      setSelectedId(existing.id);
+      setView('after');
+      showHero();
+      return;
+    }
+    startRender({ addon_key: addon.key, base_design_id: selected.id }, `addon:${addon.key}`);
   };
 
   const onPromptSubmit = () => {
@@ -253,10 +337,14 @@ export default function NeighborHomePage() {
   };
 
   const retryDesign = (design) => {
-    const body = requestRef.current[design.id] || (design.style_key && design.style_key !== 'custom'
-      ? { style_key: design.style_key }
-      : null);
-    if (body) startRender(body, design.style_key || 'custom');
+    let body = requestRef.current[design.id] || null;
+    if (!body && design.addon_key && design.base_design_id) {
+      body = { addon_key: design.addon_key, base_design_id: design.base_design_id };
+    } else if (!body && design.style_key && design.style_key !== 'custom') {
+      body = { style_key: design.style_key };
+    }
+    if (!body) return;
+    startRender(body, body.addon_key ? `addon:${body.addon_key}` : design.style_key || 'custom');
   };
 
   const openLead = () => {
@@ -305,10 +393,13 @@ export default function NeighborHomePage() {
   }
 
   const heroAfter = selected?.status === 'ready' ? selected.image_url : null;
+  // While an add-on renders, keep the design it builds on behind the progress overlay.
+  const baseOfSelected = selected?.base_design_id ? byId.get(selected.base_design_id) : null;
+  const backdrop = baseOfSelected?.status === 'ready' && baseOfSelected.image_url ? baseOfSelected.image_url : original;
   const showCompareControls = Boolean(original && heroAfter);
   const effectiveView = showCompareControls ? view : 'after';
   const styleState = (key) => {
-    const mine = designs.filter((d) => d.style_key === key);
+    const mine = designs.filter((d) => d.style_key === key && !d.addon_key);
     if (mine.some((d) => d.status === 'ready')) return 'ready';
     if (mine.some((d) => d.status === 'pending')) return 'pending';
     return 'none';
@@ -317,6 +408,21 @@ export default function NeighborHomePage() {
     const started = renderStartRef.current[d.id] || now;
     return Math.min(95, Math.round(((now - started) / TYPICAL_RENDER_MS) * 100));
   };
+  const selectedRoot = selected ? rootDesign(selected, byId) : null;
+  const selectedAddons = selected ? addonChain(selected, byId) : [];
+  const busy = Boolean(startingStyle);
+  const addonsDisabled = selected?.status !== 'ready' || busy;
+  const addonState = (key) => {
+    if (!selected) return 'none';
+    if (selected.addon_key === key && selected.status === 'pending') return 'pending';
+    if (selectedAddons.includes(key)) return 'applied';
+    const mine = designs.filter((d) => d.base_design_id === selected.id && d.addon_key === key);
+    if (mine.some((d) => d.status === 'ready')) return 'ready';
+    if (mine.some((d) => d.status === 'pending')) return 'pending';
+    return 'none';
+  };
+  const pendingTitle = (d) =>
+    d.addon_key ? `Adding ${addonLabel(d.addon_key).toLowerCase()}…` : `Designing your ${d.label} look…`;
 
   return (
     <Shell>
@@ -333,27 +439,29 @@ export default function NeighborHomePage() {
         </div>
         {phoneHref ? (
           <a className={styles.callBtn} href={phoneHref} aria-label={`Call ${companyName} at ${company.phone}`}>
-            <PhoneFilled /> <span>Call</span>
+            <PhoneFilled /> <span>Call us</span>
           </a>
         ) : null}
       </header>
 
       <main className={styles.main}>
         {/* Hero */}
-        <section className={styles.hero}>
+        <section className={styles.hero} ref={heroRef}>
           <h1 className={styles.heroTitle}>Your home, redesigned</h1>
           <p className={styles.heroSub}>
-            Tap a style below to see your house in a new look. It&apos;s free — no sign-up.
+            Tap a style to see your house in a new look. Free — nothing to type, no sign-up.
           </p>
 
           <div className={styles.stage}>
             {/* base layer: design (or original while loading) */}
-            {heroAfter || original ? (
+            {heroAfter || backdrop ? (
               <img
                 className={`${styles.stageImg} ${!heroAfter ? styles.dimmed : ''}`}
-                src={effectiveView === 'before' ? original : heroAfter || original}
+                src={effectiveView === 'before' ? original : heroAfter || backdrop}
                 alt={
-                  effectiveView === 'before' || !heroAfter
+                  !heroAfter && backdrop !== original
+                    ? `AI concept of your home in ${baseOfSelected?.label || 'a new'} style`
+                    : effectiveView === 'before' || !heroAfter
                     ? 'Current photo of your home'
                     : `AI concept of your home in ${selected?.label || 'a new'} style`
                 }
@@ -391,8 +499,18 @@ export default function NeighborHomePage() {
 
             {effectiveView !== 'compare' && heroAfter ? (
               <span className={`${styles.stageTag} ${styles.tagLeft}`}>
-                {effectiveView === 'before' ? 'Before' : selected?.label || 'After'}
+                {effectiveView === 'before' ? 'Before' : selectedRoot?.label || selected?.label || 'After'}
               </span>
+            ) : null}
+
+            {selectedAddons.length > 0 && effectiveView !== 'before' ? (
+              <div className={styles.stageAddons} aria-label="Add-ons on this design">
+                {selectedAddons.map((k) => (
+                  <span key={k} className={styles.addonTag}>
+                    + {addonLabel(k)}
+                  </span>
+                ))}
+              </div>
             ) : null}
 
             {/* pending / failed / timed-out overlays */}
@@ -401,14 +519,14 @@ export default function NeighborHomePage() {
                 {pollTimedOut ? (
                   <>
                     <div className={styles.overlayTitle}>This one is taking longer than usual</div>
-                    <Button type="primary" icon={<ReloadOutlined />} onClick={retryPolling}>
+                    <Button type="primary" size="large" icon={<ReloadOutlined />} onClick={retryPolling}>
                       Check again
                     </Button>
                   </>
                 ) : (
                   <>
                     <Spin indicator={<LoadingOutlined style={{ fontSize: 34, color: '#fff' }} spin />} />
-                    <div className={styles.overlayTitle}>Designing your {selected.label} look…</div>
+                    <div className={styles.overlayTitle}>{pendingTitle(selected)}</div>
                     <div className={styles.overlaySub}>Usually 10–20 seconds</div>
                     <Progress
                       percent={pendingProgress(selected)}
@@ -426,7 +544,7 @@ export default function NeighborHomePage() {
                 <WarningFilled style={{ fontSize: 30, color: '#ffd666' }} />
                 <div className={styles.overlayTitle}>That design didn&apos;t come out right</div>
                 {!limitReached ? (
-                  <Button type="primary" icon={<ReloadOutlined />} onClick={() => retryDesign(selected)}>
+                  <Button type="primary" size="large" icon={<ReloadOutlined />} onClick={() => retryDesign(selected)}>
                     Try again
                   </Button>
                 ) : null}
@@ -437,6 +555,7 @@ export default function NeighborHomePage() {
           {showCompareControls ? (
             <Segmented
               block
+              size="large"
               className={styles.viewToggle}
               value={view}
               onChange={setView}
@@ -460,8 +579,8 @@ export default function NeighborHomePage() {
           <div className={styles.chips} role="list">
             {(data?.styles || []).map((s) => {
               const st = styleState(s.key);
-              const isSelected = selected?.style_key === s.key;
-              const disabled = (limitReached && st === 'none') || Boolean(startingStyle);
+              const isSelected = Boolean(selectedRoot && !selectedRoot.addon_key && selectedRoot.style_key === s.key);
+              const disabled = (limitReached && st === 'none') || busy;
               return (
                 <button
                   key={s.key}
@@ -489,32 +608,81 @@ export default function NeighborHomePage() {
           ) : null}
 
           {!limitReached ? (
-            <div className={styles.promptBox}>
-              <label htmlFor="nm-prompt" className={styles.promptLabel}>
-                Want something specific?
-              </label>
-              <div className={styles.promptRow}>
-                <Input
-                  id="nm-prompt"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  onPressEnter={onPromptSubmit}
-                  maxLength={PROMPT_MAX_CHARS}
-                  placeholder="e.g. 'add a paver driveway'"
-                  disabled={Boolean(startingStyle)}
-                />
-                <Button
-                  type="primary"
-                  onClick={onPromptSubmit}
-                  disabled={!prompt.trim()}
-                  loading={startingStyle === 'custom'}
-                >
-                  Design it
-                </Button>
-              </div>
+            <div className={styles.somethingElse}>
+              {!promptOpen ? (
+                <button type="button" className={styles.linkBtn} onClick={() => setPromptOpen(true)} aria-expanded={false}>
+                  Something else?
+                </button>
+              ) : (
+                <div className={styles.promptBox}>
+                  <label htmlFor="nm-prompt" className={styles.promptLabel}>
+                    Describe what you&apos;d like to see
+                  </label>
+                  <div className={styles.promptRow}>
+                    <Input
+                      id="nm-prompt"
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                      onPressEnter={onPromptSubmit}
+                      maxLength={PROMPT_MAX_CHARS}
+                      placeholder="e.g. 'add a paver driveway'"
+                      disabled={busy}
+                    />
+                    <Button
+                      type="primary"
+                      onClick={onPromptSubmit}
+                      disabled={!prompt.trim()}
+                      loading={startingStyle === 'custom'}
+                    >
+                      Design it
+                    </Button>
+                  </div>
+                  <button type="button" className={styles.linkBtn} onClick={() => setPromptOpen(false)}>
+                    Never mind
+                  </button>
+                </div>
+              )}
             </div>
           ) : null}
         </section>
+
+        {/* Add-ons: applied on top of the design being viewed */}
+        {addons.length > 0 ? (
+          <section className={styles.section} aria-labelledby="nm-addons">
+            <h2 id="nm-addons" className={styles.sectionTitle}>Add to this design</h2>
+            <p className={styles.sectionHint}>
+              {selected?.status === 'ready'
+                ? `Tap to add it to your ${selected.label} design.`
+                : selected?.status === 'pending'
+                  ? 'Wait for the design above to finish, then tap to add.'
+                  : 'Pick a style above first, then tap to add.'}
+            </p>
+            <div className={styles.addonGrid} role="list">
+              {addons.map((a) => {
+                const st = addonState(a.key);
+                const loading = startingStyle === `addon:${a.key}` || st === 'pending';
+                const disabled =
+                  addonsDisabled || st === 'applied' || (limitReached && st === 'none');
+                return (
+                  <button
+                    key={a.key}
+                    type="button"
+                    role="listitem"
+                    className={`${styles.addonBtn} ${st === 'applied' ? styles.addonApplied : ''}`}
+                    onClick={() => onAddonTap(a)}
+                    disabled={disabled}
+                    aria-label={st === 'applied' ? `${a.label} (already added)` : `Add ${a.label}`}
+                  >
+                    <span className={styles.addonIcon}>
+                      {loading ? <LoadingOutlined /> : st === 'applied' ? <CheckCircleFilled /> : <AddonIcon addonKey={a.key} />}
+                    </span>
+                    <span className={styles.addonText}>{a.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
         {/* Gallery */}
         {designs.length > 0 ? (
@@ -540,7 +708,18 @@ export default function NeighborHomePage() {
                       {d.status === 'pending' ? <LoadingOutlined /> : <WarningFilled />}
                     </span>
                   )}
-                  <span className={styles.thumbLabel}>{d.label}</span>
+                  <span className={styles.thumbLabel}>
+                    {d.addon_key ? rootDesign(d, byId)?.label || d.label : d.label}
+                  </span>
+                  {d.addon_key ? (
+                    <span className={styles.thumbTags}>
+                      {addonChain(d, byId).map((k) => (
+                        <span key={k} className={styles.thumbTag}>
+                          + {addonLabel(k)}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>
@@ -579,9 +758,17 @@ export default function NeighborHomePage() {
             <CheckCircleFilled /> We&apos;ve got your request — {companyName} will reach out within 1 business day.
           </div>
         ) : (
-          <Button type="primary" size="large" block icon={<SendOutlined />} className={styles.ctaBtn} onClick={openLead}>
-            Send me this design — free consult
-          </Button>
+          <div className={styles.ctaRow}>
+            <Button type="primary" size="large" block icon={<SendOutlined />} className={styles.ctaBtn} onClick={openLead}>
+              Send me this design
+            </Button>
+            {phoneHref ? (
+              <a className={styles.ctaCall} href={phoneHref} aria-label={`Call ${companyName} at ${company.phone}`}>
+                <PhoneFilled />
+                <span>Call</span>
+              </a>
+            ) : null}
+          </div>
         )}
       </div>
 

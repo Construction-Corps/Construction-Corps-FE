@@ -1,5 +1,5 @@
 // Meta Pixel + Google tag for the neighbor-mail page only.
-// Privacy rule: only event names and style_key ever go to Meta/Google — never the
+// Privacy rule: only event names, style_key and addon_key ever go to Meta/Google — never the
 // token, address, name, phone, email or free-text prompt.
 import { META_PIXEL_ID, GOOGLE_TAG_ID } from './neighborMailConfig';
 
@@ -81,6 +81,21 @@ export function trackStyleView(styleKey) {
   try {
     if (META_PIXEL_ID && window.fbq) window.fbq('track', 'ViewContent', { content_name: key });
     if (GOOGLE_TAG_ID && window.gtag) window.gtag('event', 'view_content', { style_key: key });
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+// Add-on taps ("Paver driveway", "New roof"...) are reported as ViewContent too,
+// carrying only the add-on key.
+export function trackAddonView(addonKey) {
+  if (!initialized) return;
+  const key = String(addonKey || 'unknown').slice(0, 50);
+  try {
+    if (META_PIXEL_ID && window.fbq) {
+      window.fbq('track', 'ViewContent', { content_name: key, content_category: 'addon' });
+    }
+    if (GOOGLE_TAG_ID && window.gtag) window.gtag('event', 'view_content', { addon_key: key });
   } catch (e) {
     /* ignore */
   }
