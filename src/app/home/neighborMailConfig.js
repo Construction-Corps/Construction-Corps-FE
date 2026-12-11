@@ -12,3 +12,7 @@ export const PROMPT_MAX_CHARS = 200;
 
 // Static export ships one HTML file for this route; the real token is read from the URL.
 export const PLACEHOLDER_TOKEN = '_';
+
+// No token in the link (someone typed /home): show the demo house, 214 N Highland Ave, Clearwater.
+// The backend (CCBE neighbor_mail/demo.py) creates and renders it on first visit.
+export const DEMO_TOKEN = 'demo-214-highland';
