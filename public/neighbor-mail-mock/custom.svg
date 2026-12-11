@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750">
+<rect width="1000" height="750" fill="#d2e6f3"/>
+<circle cx="860" cy="110" r="55" fill="#fff6c9"/>
+<rect y="520" width="1000" height="230" fill="#6fa053"/>
+<polygon points="560,520 720,520 900,750 600,750" fill="#c2b8a3"/>
+<rect x="240" y="300" width="470" height="220" fill="#e9e4da"/>
+<line x1="560" y1="540" x2="760" y2="540" stroke="#a99d86" stroke-width="3"/><line x1="566" y1="565" x2="778" y2="565" stroke="#a99d86" stroke-width="3"/><line x1="572" y1="590" x2="796" y2="590" stroke="#a99d86" stroke-width="3"/><line x1="578" y1="615" x2="814" y2="615" stroke="#a99d86" stroke-width="3"/><line x1="584" y1="640" x2="832" y2="640" stroke="#a99d86" stroke-width="3"/><line x1="590" y1="665" x2="850" y2="665" stroke="#a99d86" stroke-width="3"/><line x1="596" y1="690" x2="868" y2="690" stroke="#a99d86" stroke-width="3"/><line x1="602" y1="715" x2="886" y2="715" stroke="#a99d86" stroke-width="3"/>
+<polygon points="210,310 475,150 740,310" fill="#3d4450"/>
+<rect x="710" y="360" width="200" height="160" fill="#e9e4da"/>
+<polygon points="695,370 810,290 925,370" fill="#3d4450"/>
+<rect x="730" y="400" width="160" height="120" fill="#ffffff" opacity="0.9"/>
+<line x1="730" y1="415" x2="890" y2="415" stroke="#00000022" stroke-width="3"/><line x1="730" y1="443" x2="890" y2="443" stroke="#00000022" stroke-width="3"/><line x1="730" y1="471" x2="890" y2="471" stroke="#00000022" stroke-width="3"/><line x1="730" y1="499" x2="890" y2="499" stroke="#00000022" stroke-width="3"/>
+<rect x="455" y="420" width="90" height="100" fill="#2440d6"/>
+<circle cx="530" cy="472" r="5" fill="#f3d27a"/>
+<rect x="300" y="350" width="80" height="90" fill="#9cc3dd" stroke="#ffffff" stroke-width="8"/><rect x="610" y="350" width="80" height="90" fill="#9cc3dd" stroke="#ffffff" stroke-width="8"/>
+<rect x="340" y="200" width="0" height="0"/>
+<rect x="200" y="520" width="40" height="30" rx="15" fill="#4f7d3a"/><rect x="700" y="510" width="30" height="20" rx="10" fill="#4f7d3a"/>
+<rect x="0" y="700" width="1000" height="50" fill="#00000055"/>
+<text x="500" y="734" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">CUSTOM REQUEST (mock)</text>
+</svg>
